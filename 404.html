@@ -181,8 +181,10 @@ function submitName(){
       if(res.ok){
         posted=true; lastPostedM=meters; savedAs=name;   try{ localStorage.setItem(NAME_KEY,name); }catch(e){}
         document.getElementById('nm').hidden=true;
-        toast = res.weeklyRank
-          ? {s:'Yebo — you are #'+res.weeklyRank+' this week!',age:0}
+        // v6.8: monthly board. Old Worker builds still answer with weeklyRank only — fall back.
+        const rank = res.monthlyRank != null ? res.monthlyRank : res.weeklyRank;
+        toast = rank
+          ? {s:'Yebo — you are #'+rank+' this month!',age:0}
           : {s:"Didn't crack the top 10 this time — go again, boet.",age:0};
         fetchBoard(true).then(refreshQualify);
       }else{
@@ -1470,7 +1472,7 @@ async function fetchBoard(force){
   catch(e){ return board; }
 }
 function refreshQualify(b){
-  const w=(b && b.weekly)||[];
+  const w=(b && (b.monthly || b.weekly))||[];   // v6.8: month board, old weekly payload still works
   const nm=document.getElementById('nm');
   // v5.6: rank against the same number that posts and that the HI uses — metres RUN.
   qualify = w.length<10 || meters > ((w[w.length-1]||{m:0}).m);
@@ -2249,8 +2251,8 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 function drawBoard(topMin){
-  if(!board || !board.weekly || !board.weekly.length) return;
-  const list=board.weekly;
+  const list=(board && (board.monthly || board.weekly))||[];
+  if(!list.length) return;
   ctx.textAlign='center';
   // v5.0.1: below ALL death-screen UI. v5.3: pushed further down if three restart buttons
   // are showing — topMin is the lowest pixel the buttons (plus their hint line) reached.
@@ -2258,7 +2260,7 @@ function drawBoard(topMin){
   ctx.fillStyle='rgba(20,29,56,.82)';
   ctx.fillRect(W/2-160,by0,320,22+list.length*12);
   ctx.fillStyle='#ffe9a8'; ctx.font='bold 11px monospace';
-  ctx.fillText('TOP 10 · '+board.week, W/2, by0+15);
+  ctx.fillText('TOP 10 · '+(board.month||board.week), W/2, by0+15);
   ctx.font='11px monospace';
   list.forEach((r,i)=>{
     const nm=r.n.length>14?r.n.slice(0,13)+'…':r.n;

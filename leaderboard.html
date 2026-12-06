@@ -54,7 +54,7 @@ async function load(){
     const b=await r.json();
     if(!b.ok) throw new Error('bad');
     document.getElementById('boards').innerHTML =
-      card('This week · '+b.week, b.weekly) + card('All time', b.all);
+      card('This month · '+(b.month||b.week), b.monthly||b.weekly) + card('All time', b.all);
     document.getElementById('stamp').textContent='updated '+new Date().toLocaleTimeString();
   }catch(e){
     document.getElementById('boards').innerHTML='<section class="card"><p class="empty">The mist ate the leaderboard. Try again.</p></section>';
