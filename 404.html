@@ -181,10 +181,12 @@ function submitName(){
       if(res.ok){
         posted=true; lastPostedM=meters; savedAs=name;   try{ localStorage.setItem(NAME_KEY,name); }catch(e){}
         document.getElementById('nm').hidden=true;
-        // v6.8: monthly board. Old Worker builds still answer with weeklyRank only — fall back.
-        const rank = res.monthlyRank != null ? res.monthlyRank : res.weeklyRank;
+        // v6.8: monthly board. Old Worker builds still answer with weeklyRank only — fall back
+        // to BOTH the rank and the label, so the live game never calls a weekly board "this month".
+        const monthly = res.monthlyRank != null;
+        const rank = monthly ? res.monthlyRank : res.weeklyRank;
         toast = rank
-          ? {s:'Yebo — you are #'+rank+' this month!',age:0}
+          ? {s:'Yebo — you are #'+rank+(monthly?' this month!':' this week!'),age:0}
           : {s:"Didn't crack the top 10 this time — go again, boet.",age:0};
         fetchBoard(true).then(refreshQualify);
       }else{
